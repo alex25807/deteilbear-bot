@@ -11,11 +11,7 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from openpyxl.drawing.image import Image as XlImage
 
-LOGS_DIR = "logs"
-REPORTS_DIR = "reports"
-
-os.makedirs(LOGS_DIR, exist_ok=True)
-os.makedirs(REPORTS_DIR, exist_ok=True)
+from paths import LOGS_DIR, REPORTS_DIR
 
 # gpt-4o-mini pricing (per 1 token)
 PRICE_INPUT = 0.15 / 1_000_000

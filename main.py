@@ -26,6 +26,7 @@ from telegram.error import TimedOut
 from telegram.request import HTTPXRequest
 import openai
 
+from paths import DATA_DIR, LOGS_DIR
 from analytics import (
     log_new_client, log_question, log_token_usage, log_button_click,
     log_rating, generate_monthly_report, generate_text_summary,
@@ -52,7 +53,7 @@ if not OPENAI_API_KEY:
     raise ValueError("OPENAI_API_KEY не установлен в .env")
 
 # ================== ЛОГИРОВАНИЕ ==================
-pathlib.Path("logs").mkdir(parents=True, exist_ok=True)
+pathlib.Path(LOGS_DIR).mkdir(parents=True, exist_ok=True)
 
 logger = logging.getLogger(__name__)
 logger.setLevel(getattr(logging, LOG_LEVEL))
@@ -62,7 +63,7 @@ formatter = logging.Formatter(
 )
 
 file_handler = RotatingFileHandler(
-    "logs/bot.log",
+    os.path.join(LOGS_DIR, "bot.log"),
     maxBytes=10 * 1024 * 1024,
     backupCount=5,
     encoding="utf-8"
@@ -75,6 +76,11 @@ console_handler.setFormatter(formatter)
 logger.addHandler(console_handler)
 
 logger.propagate = False
+logger.info(
+    "Каталог данных: %s (logs=%s)",
+    DATA_DIR,
+    LOGS_DIR,
+)
 
 # ================== КЛАВИАТУРЫ ==================
 YCLIENTS_URL = "https://n1024167.yclients.com/"
@@ -1099,7 +1105,7 @@ def _find_kb_answer(user_text: str) -> tuple[str | None, float, str | None]:
 
 def _log_kb_match(user_id: int, user_text: str, matched_question: str | None, score: float, status: str) -> None:
     """Логирует матчи FAQ в CSV для последующего улучшения базы знаний."""
-    path = pathlib.Path("logs") / "kb_matches.csv"
+    path = pathlib.Path(LOGS_DIR) / "kb_matches.csv"
     write_header = not path.exists() or path.stat().st_size == 0
     with path.open("a", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
